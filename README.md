@@ -1,17 +1,16 @@
-# Leadpoet | AI Sales Agents Powered by Bittensor
+# OS Sales Agents | AI Sales Agents Powered by Bittensor
 
-Leadpoet is Subnet 71, the decentralized AI sales agent subnet built on Bittensor. Leadpoet's vision is streamlining the top of sales funnel, starting with high-quality lead generation today and evolving into a fully automated sales engine where meetings with your ideal customers seamlessly appear on your calendar.
+OS Sales Agents is a decentralized sales agent project for Bittensor Subnet 71. Miners find prospects, and validators check each lead before buyers can use it.
 
 ## Overview
 
-Leadpoet transforms lead generation by creating a decentralized marketplace where:
+The marketplace has three roles.
 - **Miners** source high-quality prospects using web scraping and AI
 - **Validators** ensure quality through consensus-based validation
 - **Buyers** access curated prospects optimized for their Ideal Customer Profile (ICP)
 
-Unlike traditional lead databases, Leadpoet requires **consensus from multiple validators** before a lead is approved:
-- Each prospect is validated by three independent validators
-- Prevents gaming and ensures the lead pool limited to **verified, highest quality** leads
+Lead approval requires **consensus from multiple validators**.
+Three independent validators review each prospect. Only leads that pass the vote enter the pool.
 
 ## Prerequisites
 
@@ -25,6 +24,13 @@ Unlike traditional lead databases, Leadpoet requires **consensus from multiple v
 - Bittensor Wallet: `btcli wallet create`
 
 ## Required Credentials
+
+### Shared settings
+
+Set these values in your shell or a local `.env` file before starting a miner or validator.
+
+- `LEAD_API` is the base URL for the lead and curation API. Ask your service operator for the URL.
+- `LEAD_SIGNING_PREFIX` must match the prefix accepted by your server for JWT and weight requests. It defaults to `ossalesagents`. For an existing deployment, use the prefix your server already accepts.
 
 ### For Miners
 
@@ -53,14 +59,14 @@ export GSE_CX="your_search_engine_id"                # Custom search engine ID
 
 ```bash
 # Clone the repository
-git clone https://github.com/leadpoet/Leadpoet.git
-cd Leadpoet
+git clone https://github.com/Pranav-create/ossalesagents.git
+cd ossalesagents
 
 # Install dependencies
 pip install -e .
 
 # Verify installation
-python -c "import Leadpoet; print('Leadpoet installed successfully')"
+python -c "import ossalesagents; print('OS Sales Agents installed successfully')"
 ```
 
 ## For Miners
@@ -214,7 +220,7 @@ Validator Consensus → Lead Pool → Curation for Buyer Requests (Month 2)
 
 ### Month 3: Product Launch & Growth
 - Product launch with marketing and sales campaigns
-- Open Leadpoet platform to paying customers
+- Open the platform to paying customers
 - Scale miner curation and sourcing capabilities
 - Introduce weekly ICP themes to incentivize sourcing leads in specific industries
 - Optimize end-to-end lead generation pipeline
@@ -238,11 +244,8 @@ Common Errors:
 
 ## Support
 
-For support and discussion:
-- **Leadpoet FAQ**: Check out our FAQ at www.leadpoet.com/faq to learn more about Leadpoet!
-- **Bittensor Discord**: Join the Leadpoet SN71 channel and message us!
-- **Email**: hello@leadpoet.com
+[Open a GitHub issue](https://github.com/Pranav-create/ossalesagents/issues) for help or to report a bug.
 
 ## License
 
-MIT License - See LICENSE file for details
+[MIT License](LICENSE)

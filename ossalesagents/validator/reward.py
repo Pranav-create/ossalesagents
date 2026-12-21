@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 from collections import defaultdict
 from typing import Dict, List
 import numpy as np
+from ossalesagents.utils.config import lead_api_url, request_message
 from validator_models.automated_checks import validate_lead_list as auto_check_leads
 import threading
 import time
@@ -472,7 +473,7 @@ def calculate_weights(total_emission: float = 100.0, validator_wallet=None, vali
         total_emission: Total emission to distribute (default: 100.0)
         validator_wallet: Validator's bittensor wallet (PREFERRED - auto-signs)
         validator_hotkey: Hotkey of validator (only if signature provided)
-        message: Message that was signed (format: "leadpoet-weights-request:{timestamp}")
+        message: Message that was signed (format: "{prefix}-weights-request:{timestamp}")
         signature: Cryptographic signature proving hotkey ownership
         
     Returns:
@@ -487,7 +488,7 @@ def calculate_weights(total_emission: float = 100.0, validator_wallet=None, vali
             # PREFERRED: Auto-sign with wallet
             import time
             timestamp = int(time.time())
-            message = f"leadpoet-weights-request:{timestamp}"
+            message = request_message("weights", timestamp)
             signature = validator_wallet.hotkey.sign(message.encode()).hex()
             validator_hotkey = validator_wallet.hotkey.ss58_address
             
@@ -665,9 +666,6 @@ def force_epoch_calculation():
 import os
 import requests
 
-# Use same API URL as validator already uses
-API_URL = os.getenv("LEAD_API", "https://leadpoet-api-511161415764.us-central1.run.app")
-
 def get_all_sourced_leads_last_72_minutes() -> Dict[str, int]:
     """
     Query Cloud Run API /leads endpoint to get all miner hotkeys who sourced leads 
@@ -686,7 +684,7 @@ def get_all_sourced_leads_last_72_minutes() -> Dict[str, int]:
         # Query the Cloud Run API
         params = {"limit": 1000}  # Get recent leads
         
-        r = requests.get(f"{API_URL}/leads", params=params, timeout=30)
+        r = requests.get(f"{lead_api_url()}/leads", params=params, timeout=30)
         r.raise_for_status()
         leads_data = r.json()
         
@@ -747,7 +745,7 @@ def get_database_connection_status() -> Dict:
     Returns:
         Dict with connection status
     """
-    from Leadpoet.utils.cloud_db import get_supabase_client
+    from ossalesagents.utils.cloud_db import get_supabase_client
     
     supabase = get_supabase_client()
     return {

@@ -1,4 +1,4 @@
-# Copyright © 2025 Leadpoet
+# Copyright © 2025 OS Sales Agents contributors
 
 import typing
 import bittensor as bt

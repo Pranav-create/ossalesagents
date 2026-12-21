@@ -6,13 +6,13 @@ import threading
 import bittensor as bt
 from typing import List
 from traceback import print_exception
-from Leadpoet.base.neuron import BaseNeuron
-from Leadpoet.base.utils.weight_utils import (
+from ossalesagents.base.neuron import BaseNeuron
+from ossalesagents.base.utils.weight_utils import (
     process_weights_for_netuid,
     convert_weights_and_uids_for_emit,
 )
-from Leadpoet.utils.config import add_validator_args
-from Leadpoet.validator.reward import calculate_emissions
+from ossalesagents.utils.config import add_validator_args
+from ossalesagents.validator.reward import calculate_emissions
 
 class BaseValidatorNeuron(BaseNeuron):
     neuron_type: str = "ValidatorNeuron"

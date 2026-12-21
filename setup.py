@@ -1,4 +1,4 @@
-# Copyright © 2025 Leadpoet
+# Copyright © 2025 OS Sales Agents contributors
 
 import re
 import os
@@ -28,10 +28,10 @@ here = path.abspath(path.dirname(__file__))
 with open(path.join(here, "README.md"), encoding="utf-8") as f:
     long_description = f.read()
 
-with codecs.open(os.path.join(here, "Leadpoet/__init__.py"), encoding="utf-8") as init_file:
+with codecs.open(os.path.join(here, "ossalesagents/__init__.py"), encoding="utf-8") as init_file:
     version_match = re.search(r"^__version__ = ['\"]([^'\"]*)['\"]", init_file.read(), re.M)
     if not version_match:
-        raise RuntimeError("Unable to find version string in Leadpoet/__init__.py")
+        raise RuntimeError("Unable to find version string in ossalesagents/__init__.py")
     version_string = version_match.group(1)
 
 
@@ -68,23 +68,32 @@ requirements = [
 ]
 
 setup(
-    name="leadpoet_subnet",  
+    name="ossalesagents",
     version=version_string,
     description="A Bittensor subnet for decentralized lead generation and validation",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/Pranav-create/Leadpoet",  
-    author="Leadpoet",  
-    author_email="hello@leadpoet.com",  
+    url="https://github.com/Pranav-create/ossalesagents",
+    author="OS Sales Agents contributors",
     license="MIT",
-    packages=find_packages(exclude=["tests", "*.tests", "*.tests.*", "tests.*"]),
+    packages=find_packages(exclude=["tests", "*.tests", "*.tests.*", "tests.*"]) + [
+        # These modules have no __init__.py and are used by the CLI entry points.
+        "validator_models",
+        "miner_models.lead_sorcerer_main",
+        "miner_models.lead_sorcerer_main.src",
+    ],
+    package_data={
+        "miner_models.lead_sorcerer_main": [
+            "icp_config.json", "config/costs.yaml", "config/prompts/*.txt", "schemas/*.json",
+        ],
+    },
     include_package_data=True,
     python_requires=">=3.8",
     install_requires=requirements,
     entry_points={
         "console_scripts": [
-            "leadpoet=neurons.miner:main",
-            "leadpoet-validate=neurons.validator:main"
+            "ossalesagents=neurons.miner:main",
+            "ossalesagents-validate=neurons.validator:main"
         ]
     },
     classifiers=[

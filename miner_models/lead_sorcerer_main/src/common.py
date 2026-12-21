@@ -345,7 +345,7 @@ def parse_phone_number(
 
 def resolve_data_dir(payload: Dict[str, Any]) -> str:
     """
-    Resolve data directory with precedence: payload.config.data_dir → env LEADPOET_DATA_DIR → ./data.
+    Resolve data directory with precedence: payload.config.data_dir → env OSSALESAGENTS_DATA_DIR → ./data.
 
     Args:
         payload: Tool input payload
@@ -358,7 +358,7 @@ def resolve_data_dir(payload: Dict[str, Any]) -> str:
         return payload["config"]["data_dir"]
 
     # Check environment variable
-    env_data_dir = os.environ.get("LEADPOET_DATA_DIR")
+    env_data_dir = os.environ.get("OSSALESAGENTS_DATA_DIR")
     if env_data_dir:
         return env_data_dir
 

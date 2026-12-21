@@ -7,6 +7,8 @@ from typing import Optional
 import logging
 import bittensor as bt
 
+from ossalesagents.utils.config import request_message
+
 logger = logging.getLogger(__name__)
 
 
@@ -281,7 +283,7 @@ class TokenManager:
             
             # Create timestamped message
             timestamp = int(time.time())
-            message = f"leadpoet-jwt-request:{timestamp}"
+            message = request_message("jwt", timestamp)
             
             # Sign message with hotkey private key
             print("🔐 Signing request with hotkey...")

@@ -5,8 +5,8 @@ import argparse
 import traceback
 import bittensor as bt
 import socket
-from Leadpoet.base.miner import BaseMinerNeuron
-from Leadpoet.protocol import LeadRequest
+from ossalesagents.base.miner import BaseMinerNeuron
+from ossalesagents.protocol import LeadRequest
 from miner_models.lead_sorcerer_main.main_leads import get_leads
 from typing import Tuple, List, Dict, Optional
 from aiohttp import web
@@ -15,7 +15,7 @@ import re
 import html
 from datetime import datetime, timezone
 import json
-from Leadpoet.base.utils.pool import get_leads_from_pool
+from ossalesagents.base.utils.pool import get_leads_from_pool
 
 from miner_models.intent_model import (
     rank_leads,
@@ -24,7 +24,7 @@ from miner_models.intent_model import (
     _role_match,
 )
 
-from Leadpoet.utils.cloud_db import (
+from ossalesagents.utils.cloud_db import (
     push_prospects_to_cloud,
     fetch_miner_curation_request,
     push_miner_curation_result,
@@ -33,7 +33,7 @@ import logging
 import random
 import grpc
 from pathlib import Path
-from Leadpoet.utils.token_manager import TokenManager
+from ossalesagents.utils.token_manager import TokenManager
 from supabase import create_client, Client
 
 
@@ -365,7 +365,7 @@ class Miner(BaseMinerNeuron):
                 poll_count += 1
 
                 # Fetch broadcast API requests from Firestore
-                from Leadpoet.utils.cloud_db import fetch_broadcast_requests
+                from ossalesagents.utils.cloud_db import fetch_broadcast_requests
                 requests = fetch_broadcast_requests(self.wallet, role="miner")
 
                 # fetch_broadcast_requests() will print when requests are found
@@ -391,7 +391,7 @@ class Miner(BaseMinerNeuron):
                     )
 
                     # Try to mark as processing (atomic operation in Firestore)
-                    from Leadpoet.utils.cloud_db import mark_broadcast_processing
+                    from ossalesagents.utils.cloud_db import mark_broadcast_processing
                     success = mark_broadcast_processing(
                         self.wallet, request_id)
 
@@ -504,7 +504,7 @@ class Miner(BaseMinerNeuron):
                             f"  {i}. {lead.get('Business','?')} (intent={lead.get('miner_intent_score',0):.3f})"
                         )
 
-                    from Leadpoet.utils.cloud_db import push_miner_curated_leads
+                    from ossalesagents.utils.cloud_db import push_miner_curated_leads
                     success = push_miner_curated_leads(self.wallet, request_id,
                                                        top_leads)
 
@@ -1121,7 +1121,7 @@ async def _grpc_ready_check(addr: str, timeout: float = 5.0) -> bool:
     return False
 
 def main():
-    parser = argparse.ArgumentParser(description="LeadPoet Miner")
+    parser = argparse.ArgumentParser(description="OS Sales Agents Miner")
     BaseMinerNeuron.add_args(parser)
     args = parser.parse_args()
 

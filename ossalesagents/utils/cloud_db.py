@@ -1,5 +1,5 @@
 """
-Database helper for the LeadPoet subnet with Supabase integration.
+Database helper for the OS Sales Agents subnet with Supabase integration.
 Miners = write-only to prospect_queue, Validators = read prospect_queue, write to leads.
 """
 import os
@@ -11,12 +11,11 @@ import bittensor as bt
 from typing import List, Dict
 from datetime import datetime, timezone
 from dotenv import load_dotenv
-from Leadpoet.utils.misc import generate_timestamp
-from Leadpoet.utils.utils_lead_extraction import get_email, get_field
+from ossalesagents.utils.config import lead_api_url
+from ossalesagents.utils.misc import generate_timestamp
+from ossalesagents.utils.utils_lead_extraction import get_email, get_field
 
 load_dotenv()
-
-API_URL   = os.getenv("LEAD_API", "https://leadpoet-api-511161415764.us-central1.run.app")
 
 # Network defaults - can be overridden via environment variables
 SUBNET_ID = int(os.getenv("NETUID", "71"))  # Default to mainnet subnet 71
@@ -296,7 +295,7 @@ def get_cloud_leads(wallet: bt.wallet, limit: int = 100) -> List[Dict]:
     if not _VERIFY.is_miner(wallet.hotkey.ss58_address):
         raise PermissionError("Hotkey not registered as miner on subnet")
 
-    r = requests.get(f"{API_URL}/leads", params={"limit": limit}, timeout=10)
+    r = requests.get(f"{lead_api_url()}/leads", params={"limit": limit}, timeout=10)
     r.raise_for_status()
     return r.json()
 
@@ -321,7 +320,7 @@ def save_leads_to_cloud(wallet: bt.wallet, leads: List[Dict]) -> bool:
         "signature": sig_b64,
         "leads":     leads,
     }
-    r = requests.post(f"{API_URL}/leads", json=body, timeout=30)
+    r = requests.post(f"{lead_api_url()}/leads", json=body, timeout=30)
     r.raise_for_status()
     res = r.json()
     stored  = res.get("stored", 0)
@@ -619,7 +618,7 @@ def submit_validation_assessment(
         
         # Get current epoch number
         try:
-            from Leadpoet.validator.reward import _calculate_epoch_number, _get_current_block
+            from ossalesagents.validator.reward import _calculate_epoch_number, _get_current_block
             current_block = _get_current_block()  # Function takes no arguments
             epoch_number = _calculate_epoch_number(current_block)
         except Exception as e:
@@ -861,7 +860,7 @@ def check_and_process_consensus(
 # ---- Curations -------------------------------------------------------
 def push_curation_request(payload: dict) -> str:
     try:
-        r = requests.post(f"{API_URL}/curate", json=payload, timeout=10)
+        r = requests.post(f"{lead_api_url()}/curate", json=payload, timeout=10)
         r.raise_for_status()
         return r.json()["request_id"]
     except requests.exceptions.RequestException as e:
@@ -870,7 +869,7 @@ def push_curation_request(payload: dict) -> str:
 
 def fetch_curation_requests() -> dict:
     try:
-        r = requests.post(f"{API_URL}/curate/fetch", timeout=10)
+        r = requests.post(f"{lead_api_url()}/curate/fetch", timeout=10)
         r.raise_for_status()
         return r.json()
     except requests.exceptions.RequestException as e:
@@ -879,14 +878,14 @@ def fetch_curation_requests() -> dict:
 
 def push_curation_result(result: dict):
     try:
-        requests.post(f"{API_URL}/curate/result", json=result, timeout=30).raise_for_status()
+        requests.post(f"{lead_api_url()}/curate/result", json=result, timeout=30).raise_for_status()
     except requests.exceptions.RequestException as e:
         bt.logging.error(f"push_curation_result failed: {e}")
         # Don't raise - just log and continue
 
 def fetch_curation_result(request_id: str) -> dict:
     try:
-        r = requests.get(f"{API_URL}/curate/result/{request_id}", timeout=30)
+        r = requests.get(f"{lead_api_url()}/curate/result/{request_id}", timeout=30)
         r.raise_for_status()
     except requests.exceptions.Timeout:
         return None        # let the caller loop again
@@ -901,30 +900,30 @@ def _signed_body(wallet: bt.wallet, extra: dict) -> dict:
 # ───────── validator → miner ------------------------------------------------
 def push_miner_curation_request(wallet: bt.wallet, payload: dict) -> str:
     body = _signed_body(wallet, payload)
-    r    = requests.post(f"{API_URL}/curate/miner_request", json=body, timeout=10)
+    r    = requests.post(f"{lead_api_url()}/curate/miner_request", json=body, timeout=10)
     r.raise_for_status()
     return r.json()["miner_request_id"]
 
 def fetch_miner_curation_request(wallet: bt.wallet) -> dict:
     body = _signed_body(wallet, {})
-    r    = requests.post(f"{API_URL}/curate/miner_request/fetch", json=body, timeout=10)
+    r    = requests.post(f"{lead_api_url()}/curate/miner_request/fetch", json=body, timeout=10)
     r.raise_for_status()
     return r.json()
 
 # ───────── miner → validator -----------------------------------------------
 def push_miner_curation_result(wallet: bt.wallet, result: dict):
     body = _signed_body(wallet, result)
-    requests.post(f"{API_URL}/curate/miner_result", json=body, timeout=30).raise_for_status()
+    requests.post(f"{lead_api_url()}/curate/miner_result", json=body, timeout=30).raise_for_status()
 
 def fetch_miner_curation_result(wallet: bt.wallet) -> dict:
     body = _signed_body(wallet, {})
-    r    = requests.post(f"{API_URL}/curate/miner_result/fetch", json=body, timeout=10)
+    r    = requests.post(f"{lead_api_url()}/curate/miner_result/fetch", json=body, timeout=10)
     r.raise_for_status()
     return r.json()
 
 def push_validator_weights(wallet: bt.wallet, uid: int, weights: dict):
     body   = _signed_body(wallet, {"uid": uid, "weights": weights})
-    r      = requests.post(f"{API_URL}/validator_weights", json=body, timeout=10)
+    r      = requests.post(f"{lead_api_url()}/validator_weights", json=body, timeout=10)
     r.raise_for_status()
     print("📝 Stored weights in Firestore via Cloud-Run")
 
@@ -1174,7 +1173,7 @@ def mark_consensus_complete(request_id: str, final_leads: List[Dict]) -> bool:
     }
 
     try:
-        r = requests.post(f"{API_URL}/api_requests/complete", json=body, timeout=10)
+        r = requests.post(f"{lead_api_url()}/api_requests/complete", json=body, timeout=10)
         r.raise_for_status()
         bt.logging.info(f"✅ Marked request {request_id[:8]}... as completed with {len(final_leads)} leads")
         return True
@@ -1236,7 +1235,7 @@ def log_consensus_metrics(
     }
 
     try:
-        r = requests.post(f"{API_URL}/consensus_metrics/log", json=body, timeout=10)
+        r = requests.post(f"{lead_api_url()}/consensus_metrics/log", json=body, timeout=10)
         r.raise_for_status()
         bt.logging.info(f"📊 Logged consensus metrics for request {request_id[:8]}...")
         return True

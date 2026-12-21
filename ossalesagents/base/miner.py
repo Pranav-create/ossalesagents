@@ -4,7 +4,7 @@ import argparse
 import traceback
 import bittensor as bt
 import os
-from Leadpoet.base.neuron import BaseNeuron
+from ossalesagents.base.neuron import BaseNeuron
 
 class BaseMinerNeuron(BaseNeuron):
     neuron_type: str = "MinerNeuron"

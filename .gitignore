@@ -22,10 +22,9 @@ tasks copy.md
 *.npz   # Validator state files (e.g., validator_state.npz)
 *.key   # Stray key files
 
-# Leadpoet-specific
+# Subnet files
 wallet.hotkey/
 lead_pool.json
-leadpoet_subnet.egg-info/
 
 # Testing and Development
 *.pytest_cache/
@@ -78,7 +77,7 @@ start_server.sh
 supabase/
 
 # API code - KEEP PRIVATE (only for internal team use)
-Leadpoet/api/
+/*/api/
 
 # Auto-generated validator wrapper
 .auto_update_wrapper.sh

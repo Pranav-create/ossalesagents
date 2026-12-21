@@ -3,7 +3,23 @@ import os
 import subprocess
 import argparse
 import bittensor as bt
+from requests.exceptions import InvalidURL
 from .logging import setup_events_logger
+
+
+def lead_api_url() -> str:
+    """Resolve the service URL only when a lead API call needs it."""
+    url = os.getenv("LEAD_API", "").strip().rstrip("/")
+    if not url:
+        raise InvalidURL("Set LEAD_API to the base URL of the lead service")
+    return url
+
+
+def request_message(kind: str, timestamp: int) -> str:
+    """Use the same signing prefix as the server for both request types."""
+    prefix = os.getenv("LEAD_SIGNING_PREFIX", "ossalesagents")
+    return f"{prefix}-{kind}-request:{timestamp}"
+
 
 def is_cuda_available():
     try:

@@ -7,7 +7,7 @@ by their trust value: S_lead = Σ(S_v * V_v) for all validators
 import bittensor as bt
 from typing import List, Dict, Tuple
 from collections import defaultdict
-from Leadpoet.utils.utils_lead_extraction import get_company, get_email, get_field
+from ossalesagents.utils.utils_lead_extraction import get_company, get_email, get_field
 
 
 def calculate_consensus_ranking(
@@ -158,7 +158,7 @@ def get_active_validators() -> List[Dict]:
         List of validator info dicts with uid, hotkey, trust, is_serving, last_seen
     """
     try:
-        from Leadpoet.utils.cloud_db import NETWORK, SUBNET_ID
+        from ossalesagents.utils.cloud_db import NETWORK, SUBNET_ID
         from datetime import datetime
 
         subtensor = bt.subtensor(network=NETWORK)

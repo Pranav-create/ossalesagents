@@ -287,7 +287,7 @@ else:
             setup_temp_environment(temp_dir)
 
             # Set the data directory
-            os.environ["LEADPOET_DATA_DIR"] = temp_dir
+            os.environ["OSSALESAGENTS_DATA_DIR"] = temp_dir
 
             # Change to temp directory so relative paths work
             original_cwd = os.getcwd()

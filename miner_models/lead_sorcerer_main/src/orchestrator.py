@@ -164,7 +164,7 @@ class LeadSorcererOrchestrator:
     def _resolve_data_dir(self) -> str:
         """Resolve data directory with precedence."""
         # Check environment variable first
-        env_data_dir = os.environ.get("LEADPOET_DATA_DIR")
+        env_data_dir = os.environ.get("OSSALESAGENTS_DATA_DIR")
         if env_data_dir:
             return env_data_dir
 
@@ -934,7 +934,7 @@ async def main():
 
     # Set data directory if provided
     if args.data_dir:
-        os.environ["LEADPOET_DATA_DIR"] = args.data_dir
+        os.environ["OSSALESAGENTS_DATA_DIR"] = args.data_dir
 
     try:
         # Initialize and run orchestrator

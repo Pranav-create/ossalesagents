@@ -14,17 +14,17 @@ import bittensor as bt
 import argparse
 import json
 from datetime import datetime, timedelta, timezone
-from Leadpoet.base.validator import BaseValidatorNeuron
-from Leadpoet.protocol import LeadRequest
+from ossalesagents.base.validator import BaseValidatorNeuron
+from ossalesagents.protocol import LeadRequest
 from validator_models.automated_checks import validate_lead_list as auto_check_leads, run_automated_checks
-from Leadpoet.base.utils.config import add_validator_args
+from ossalesagents.base.utils.config import add_validator_args
 import threading
-from Leadpoet.base.utils import queue as lead_queue
-from Leadpoet.base.utils import pool as lead_pool
+from ossalesagents.base.utils import queue as lead_queue
+from ossalesagents.base.utils import pool as lead_pool
 import asyncio
 from typing import List, Dict, Optional
 from aiohttp import web
-from Leadpoet.utils.cloud_db import (
+from ossalesagents.utils.cloud_db import (
     fetch_prospects_from_cloud,
     fetch_curation_requests,
     push_curation_result,
@@ -33,8 +33,8 @@ from Leadpoet.utils.cloud_db import (
     push_validator_weights,
     push_validator_ranking,
 )
-from Leadpoet.utils.token_manager import TokenManager
-from Leadpoet.utils.utils_lead_extraction import (
+from ossalesagents.utils.token_manager import TokenManager
+from ossalesagents.utils.utils_lead_extraction import (
     get_email,
     get_website,
     get_company,
@@ -60,8 +60,8 @@ warnings.filterwarnings("ignore", message=".*leaked semaphore objects.*")
 # AUTO-UPDATER: Automatically updates entire repo from GitHub for validators
 # ════════════════════════════════════════════════════════════════════════════
 
-if __name__ == "__main__" and os.environ.get("LEADPOET_WRAPPER_ACTIVE") != "1":
-    print("🔄 Leadpoet Validator: Activating auto-update wrapper...")
+if __name__ == "__main__" and os.environ.get("OSSALESAGENTS_WRAPPER_ACTIVE") != "1":
+    print("🔄 OS Sales Agents Validator: Activating auto-update wrapper...")
     print("   Your validator will automatically stay up-to-date with the latest code")
     print("")
     
@@ -72,16 +72,16 @@ if __name__ == "__main__" and os.environ.get("LEADPOET_WRAPPER_ACTIVE") != "1":
     
     # Inline wrapper script - simple and clean
     wrapper_content = '''#!/bin/bash
-# Auto-generated wrapper for Leadpoet validator auto-updates
+# Auto-generated wrapper for OS Sales Agents validator auto-updates
 set -e
 
 REPO_ROOT="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 cd "$REPO_ROOT"
 
 echo "════════════════════════════════════════════════════════════════"
-echo "🚀 Leadpoet Auto-Updating Validator"
+echo "🚀 OS Sales Agents Auto-Updating Validator"
 echo "   Repository updates every 5 minutes"
-echo "   GitHub: github.com/leadpoet/Leadpoet"
+echo "   GitHub: github.com/Pranav-create/ossalesagents"
 echo "════════════════════════════════════════════════════════════════"
 echo ""
 
@@ -112,7 +112,7 @@ while true; do
     
     # Run validator with environment flag to prevent wrapper re-execution
     # Suppress multiprocessing semaphore warnings by setting PYTHONWARNINGS
-    export LEADPOET_WRAPPER_ACTIVE=1
+    export OSSALESAGENTS_WRAPPER_ACTIVE=1
     export PYTHONWARNINGS="ignore::UserWarning"
     python3 neurons/validator.py "$@"
     
@@ -186,7 +186,7 @@ echo "🛑 Auto-updater stopped"
         print("🚀 Launching auto-update wrapper...\n")
         try:
             env = os.environ.copy()
-            env["LEADPOET_WRAPPER_ACTIVE"] = "1"
+            env["OSSALESAGENTS_WRAPPER_ACTIVE"] = "1"
             os.execve(wrapper_path, [wrapper_path] + sys.argv[1:], env)
         except Exception as e:
             print(f"❌ Failed to execute wrapper: {e}")
@@ -499,7 +499,7 @@ class Validator(BaseValidatorNeuron):
         self.registration_time = datetime.now()  
         self.appeal_status = None  
         
-        from Leadpoet.base.utils.pool import initialize_pool
+        from ossalesagents.base.utils.pool import initialize_pool
         initialize_pool()
 
         self.broadcast_mode = False
@@ -541,7 +541,7 @@ class Validator(BaseValidatorNeuron):
     def _init_supabase_client(self):
         """Initialize or refresh Supabase client with current JWT token."""
         try:
-            from Leadpoet.utils.cloud_db import get_supabase_client
+            from ossalesagents.utils.cloud_db import get_supabase_client
             
             # Use the centralized client creation function
             # This ensures consistency with miner and other validator operations
@@ -589,7 +589,7 @@ class Validator(BaseValidatorNeuron):
 
     async def reputation_challenge(self):
         dummy_leads = [
-            {"Business": f"Test Business {i}", "Owner(s) Email": f"owner{i}@testleadpoet.com", "Website": f"https://business{i}.com", "Industry": "Tech & AI"}
+            {"Business": f"Test Business {i}", "Owner(s) Email": f"owner{i}@example.com", "Website": f"https://business{i}.com", "Industry": "Tech & AI"}
             for i in range(10)
         ]
         known_score = random.uniform(0.8, 1.0)
@@ -893,7 +893,7 @@ class Validator(BaseValidatorNeuron):
             # V2: After Final Curated List is frozen, call reward calculation
             if top_leads:
                 try:
-                    from Leadpoet.validator.reward import calculate_weights, record_event
+                    from ossalesagents.validator.reward import calculate_weights, record_event
 
                     # Record events for each lead in the Final Curated List
                     for lead in top_leads:
@@ -1007,11 +1007,11 @@ class Validator(BaseValidatorNeuron):
         for i, (reward, response) in enumerate(zip(rewards, responses)):
             if reward >= 0.9 and isinstance(response, LeadRequest) and response.leads:
                 if await self.run_automated_checks(response.leads):
-                    from Leadpoet.base.utils.pool import add_to_pool
+                    from ossalesagents.base.utils.pool import add_to_pool
 
                     # V2: Record events for reward calculation before adding to pool
                     try:
-                        from Leadpoet.validator.reward import record_event
+                        from ossalesagents.validator.reward import record_event
                         for lead in response.leads:
                             if lead.get("source") and lead.get("curated_by") and lead.get("conversion_score"):
                                 record_event(lead)
@@ -1105,7 +1105,7 @@ class Validator(BaseValidatorNeuron):
 
             # Broadcast the request to all validators and miners
             try:
-                from Leadpoet.utils.cloud_db import broadcast_api_request
+                from ossalesagents.utils.cloud_db import broadcast_api_request
 
                 # FIX: Wrap synchronous broadcast call to prevent blocking
                 request_id = await asyncio.to_thread(
@@ -1163,7 +1163,7 @@ class Validator(BaseValidatorNeuron):
                 })
 
             # Fetch validator rankings from Firestore
-            from Leadpoet.utils.cloud_db import fetch_validator_rankings, get_broadcast_status
+            from ossalesagents.utils.cloud_db import fetch_validator_rankings, get_broadcast_status
 
             # Get broadcast request status
             status_data = get_broadcast_status(request_id)
@@ -1383,7 +1383,7 @@ class Validator(BaseValidatorNeuron):
         # AUTOMATIC WEIGHT CALCULATION NEAR EPOCH END
                 # Check if we're near the end of the epoch (blocks 355-360)
                 try:
-                    from Leadpoet.validator.reward import _get_epoch_status
+                    from ossalesagents.validator.reward import _get_epoch_status
                     
                     # Check every 5 iterations (approx every 5 seconds) for faster response
                     if not hasattr(self, '_epoch_check_counter'):
@@ -1685,7 +1685,7 @@ class Validator(BaseValidatorNeuron):
 
         try:
             # Import consensus functions
-            from Leadpoet.utils.cloud_db import submit_validation_assessment
+            from ossalesagents.utils.cloud_db import submit_validation_assessment
             import uuid
             
             # Fetch prospects using the new consensus-aware function
@@ -1821,7 +1821,7 @@ class Validator(BaseValidatorNeuron):
                 poll_count += 1
 
                 # Fetch pending broadcast requests from Firestore
-                from Leadpoet.utils.cloud_db import fetch_broadcast_requests
+                from ossalesagents.utils.cloud_db import fetch_broadcast_requests
                 requests_list = fetch_broadcast_requests(self.wallet, role="validator")
 
                 # fetch_broadcast_requests() will print when requests are found
@@ -1855,7 +1855,7 @@ class Validator(BaseValidatorNeuron):
 
                     try:
                         # Wait for miners to send curated leads to Firestore
-                        from Leadpoet.utils.cloud_db import fetch_miner_leads_for_request
+                        from ossalesagents.utils.cloud_db import fetch_miner_leads_for_request
 
                         MAX_WAIT = 180  
                         POLL_INTERVAL = 2  # Poll every 2 seconds
@@ -1978,7 +1978,7 @@ class Validator(BaseValidatorNeuron):
 
                         # PUBLISH WEIGHTS for miners who provided leads
                         try:
-                            from Leadpoet.validator.reward import calculate_weights, record_event
+                            from ossalesagents.validator.reward import calculate_weights, record_event
 
                             # Record events for each lead in the ranked list
                             for lead in top_leads:
@@ -2036,7 +2036,7 @@ class Validator(BaseValidatorNeuron):
                                     print(f"⚠️  Failed to publish weights on-chain: {e}")
 
                                 # Store in Firestore
-                                from Leadpoet.utils.cloud_db import push_validator_weights
+                                from ossalesagents.utils.cloud_db import push_validator_weights
                                 push_validator_weights(self.wallet, self.uid, weights_dict)
 
                         except Exception as e:
@@ -2447,7 +2447,7 @@ async def run_validator(validator_hotkey, queue_maxsize):
                 all_delivered_leads.extend(delivered_leads)
 
                 # Record rewards for ALL delivered leads in this query
-                from Leadpoet.base.utils.pool import record_delivery_rewards
+                from ossalesagents.base.utils.pool import record_delivery_rewards
                 record_delivery_rewards(all_delivered_leads)
 
                 # Send leads to buyer
@@ -2459,7 +2459,7 @@ async def run_validator(validator_hotkey, queue_maxsize):
                     print(f"   Lead sourced by: {source_hotkey}")   # show full hotkey
 
                 # Save curated leads to separate file
-                from Leadpoet.base.utils.pool import save_curated_leads
+                from ossalesagents.base.utils.pool import save_curated_leads
                 save_curated_leads(delivered_leads)
 
                 # Reset all_delivered_leads after recording rewards
@@ -2556,7 +2556,7 @@ def add_validated_leads_to_pool(leads):
 
     # V2: Record events for reward calculation when leads are added to pool
     try:
-        from Leadpoet.validator.reward import record_event
+        from ossalesagents.validator.reward import record_event
         for lead in leads:
             if lead.get("source") and lead.get("curated_by") and lead.get("conversion_score"):
                 record_event(lead)
@@ -2569,7 +2569,7 @@ def add_validated_leads_to_pool(leads):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="LeadPoet Validator")
+    parser = argparse.ArgumentParser(description="OS Sales Agents Validator")
     add_validator_args(None, parser)
     parser.add_argument("--wallet_name", type=str, help="Wallet name")
     parser.add_argument("--wallet_hotkey", type=str, help="Wallet hotkey")
@@ -2584,7 +2584,7 @@ def main():
     ensure_data_files()
 
     # Add this near the beginning of your validator startup, after imports
-    from Leadpoet.validator.reward import start_epoch_monitor
+    from ossalesagents.validator.reward import start_epoch_monitor
 
     # Start the background epoch monitor when validator starts
     start_epoch_monitor()
@@ -2604,7 +2604,7 @@ def main():
 
     validator = Validator(config=config)
 
-    print("🚀 Starting LeadPoet Validator on Bittensor Network...")
+    print("🚀 Starting OS Sales Agents Validator on Bittensor Network...")
     print(f"   Wallet: {validator.wallet.hotkey.ss58_address}")
     print(f"   NetUID: {config.netuid}")
     print("   Validator will process sourced leads and respond to API requests via Bittensor network")
@@ -2623,7 +2623,7 @@ if __name__ == "__main__":
         """Clean up resources on shutdown"""
         try:
             print("\n🛑 Shutting down validator...")
-            from Leadpoet.validator.reward import stop_epoch_monitor
+            from ossalesagents.validator.reward import stop_epoch_monitor
             stop_epoch_monitor()
             
             # Give threads time to clean up

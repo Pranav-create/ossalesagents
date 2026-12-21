@@ -3,13 +3,13 @@ import os
 import threading
 import bittensor as bt
 from collections import defaultdict
-from Leadpoet.validator import reward as _reward
+from ossalesagents.validator import reward as _reward
 import time
 import sys
-from Leadpoet.validator.reward import record_event as _rec
-from Leadpoet.utils.cloud_db import get_cloud_leads
-from Leadpoet.base.utils import safe_json_load
-from Leadpoet.utils.utils_lead_extraction import get_email
+from ossalesagents.validator.reward import record_event as _rec
+from ossalesagents.utils.cloud_db import get_cloud_leads
+from ossalesagents.base.utils import safe_json_load
+from ossalesagents.utils.utils_lead_extraction import get_email
 
 DATA_DIR = "data"
 LEADS_FILE = os.path.join(DATA_DIR, "leads.json")
@@ -219,7 +219,7 @@ def record_delivery_rewards(delivered):
 
     # ALSO persist each delivered lead into reward_events.json so that
     # the 14 / 30 / 90-day weighting in
-    #     Leadpoet.validator.reward.calculate_miner_emissions(...)
+    #     ossalesagents.validator.reward.calculate_miner_emissions(...)
     # has the correct, up-to-date history.
     # This keeps the fast 'block-emission' table and the periodic weight
     # calculator perfectly in sync.

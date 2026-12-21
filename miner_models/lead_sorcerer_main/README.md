@@ -235,4 +235,4 @@ Required environment variables:
 
 ## License
 
-[Leadpoet License]
+[MIT License](../../LICENSE)
